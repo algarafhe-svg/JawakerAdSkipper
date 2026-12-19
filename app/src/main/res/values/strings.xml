@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مساعد إعلانات جواكر</string>
+    <string name="accessibility_description">تنفّذ الضغطة التلقائية على زر الإغلاق أو التخطي بعد اكتشافه على الشاشة.</string>
+
+    <!-- الشاشة الرئيسية: الحالة -->
+    <string name="status_title">الحالة</string>
+    <string name="status_accessibility_on">خدمة إمكانية الوصول: مفعّلة</string>
+    <string name="status_accessibility_off">خدمة إمكانية الوصول: غير مفعّلة</string>
+    <string name="status_capture_on">المراقبة: تعمل</string>
+    <string name="status_capture_off">المراقبة: متوقفة</string>
+    <string name="btn_enable_accessibility">تفعيل خدمة إمكانية الوصول</string>
+    <string name="btn_start">بدء المراقبة</string>
+    <string name="btn_stop">إيقاف المراقبة</string>
+
+    <!-- القوالب -->
+    <string name="templates_title">قوالب الأزرار</string>
+    <string name="templates_help">1) ابدأ المراقبة.\n2) افتح اللعبة وشغّل الإعلان.\n3) عندما يظهر زر الإغلاق أو التخطي اضغط «التقاط قالب» لفتح نافذة التحديد العائمة فوق اللعبة.\n4) حدّد الزر بالإطار (يمكنك التحكم بحجمه) ثم احفظ.</string>
+    <string name="btn_capture_template">التقاط قالب جديد</string>
+    <string name="overlay_hint">اسحب الإطار لتحريكه، أو اسحب حوافه وزواياه لتغيير حجمه. اضغط على أي مكان لنقل الإطار إليه. ثم اضغط حفظ القالب.</string>
+    <string name="templates_empty">لا توجد قوالب محفوظة بعد.</string>
+    <string name="template_info_fmt">قالب %1$d — %2$d × %3$d بكسل</string>
+    <string name="template_image_desc">صورة القالب</string>
+    <string name="btn_delete">حذف</string>
+    <string name="delete_title">حذف القالب</string>
+    <string name="delete_message">هل تريد حذف هذا القالب نهائياً؟</string>
+    <string name="btn_cancel">إلغاء</string>
+    <string name="btn_ok">حسناً</string>
+
+    <!-- الإعدادات -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="setting_threshold_fmt">دقة المطابقة: %1$d%%</string>
+    <string name="setting_interval_fmt">الفاصل بين الفحوصات: %1$d م.ث</string>
+    <string name="setting_cooldown_fmt">الانتظار بعد كل ضغطة: %1$d م.ث</string>
+
+    <!-- رسائل -->
+    <string name="toast_enable_accessibility_first">فعّل خدمة إمكانية الوصول أولاً.</string>
+    <string name="toast_projection_denied">لم يتم منح إذن تسجيل الشاشة.</string>
+    <string name="toast_opencv_failed">تعذّر تحميل مكتبة OpenCV.</string>
+    <string name="toast_start_first">ابدأ المراقبة أولاً.</string>
+    <string name="toast_no_frame">لا توجد لقطة متاحة حالياً، حاول مرة أخرى.</string>
+    <string name="toast_save_failed">تعذّر حفظ اللقطة.</string>
+    <string name="toast_saved">تم حفظ القالب.</string>
+    <string name="toast_no_screenshot">لا توجد لقطة لتحديدها.</string>
+    <string name="capture_hint_title">التقاط قالب</string>
+    <string name="capture_hint_message">انتقل الآن إلى اللعبة. عندما يظهر زر الإغلاق أو التخطي اسحب شريط الإشعارات واضغط «التقاط قالب»، وستفتح شاشة التحديد تلقائياً.</string>
+
+    <!-- الإشعار -->
+    <string name="notif_channel_name">مراقبة الإعلانات</string>
+    <string name="notif_title">مساعد الإعلانات يعمل</string>
+    <string name="notif_text_fmt">عدد الضغطات: %1$d</string>
+    <string name="notif_text_no_service">فعّل خدمة إمكانية الوصول ليتم الضغط تلقائياً</string>
+    <string name="notif_action_capture">التقاط قالب</string>
+    <string name="notif_action_stop">إيقاف</string>
+
+    <!-- شاشة التحديد -->
+    <string name="crop_hint">اسحب الإطار لتحريكه، أو اسحب حوافه وزواياه لتغيير حجمه. اضغط على أي مكان لنقل الإطار إليه.</string>
+    <string name="crop_width">العرض</string>
+    <string name="crop_height">الارتفاع</string>
+    <string name="crop_size_fmt">الإطار: %1$d × %2$d بكسل — الموضع: (%3$d ، %4$d)</string>
+    <string name="btn_save">حفظ القالب</string>
+    <string name="sym_plus">+</string>
+    <string name="sym_minus">−</string>
+</resources>
