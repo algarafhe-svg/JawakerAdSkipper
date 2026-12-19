@@ -46,14 +46,15 @@ class FloatingBubbleService:Service(){
  private fun toggle(){
   if(menuAdded){hideMenu();return}
   val d=resources.displayMetrics.density
-  menu=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding((6*d).toInt(),(6*d).toInt(),(6*d).toInt(),(6*d).toInt());setBackgroundColor(0xF2222222.toInt())
+  val panel=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding((6*d).toInt(),(6*d).toInt(),(6*d).toInt(),(6*d).toInt());setBackgroundColor(0xF2222222.toInt())
    addView(Button(this@FloatingBubbleService).apply{text="تحديد صورة جديدة";setOnClickListener{startService(Intent(this@FloatingBubbleService,OverlayService::class.java).setAction(OverlayService.ACTION_SHOW));hideMenu()}},LinearLayout.LayoutParams((158*d).toInt(),(48*d).toInt()))
    addView(Button(this@FloatingBubbleService).apply{text="إغلاق القائمة";setOnClickListener{hideMenu()}},LinearLayout.LayoutParams((158*d).toInt(),(44*d).toInt()))
   }
   val type=if(Build.VERSION.SDK_INT>=26)WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
   val p=bp?:return
   val mp=WindowManager.LayoutParams((170*d).toInt(),WindowManager.LayoutParams.WRAP_CONTENT,type,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT).apply{gravity=Gravity.TOP or Gravity.START;x=(p.x-(170*d).toInt()).coerceAtLeast(0);y=p.y}
-  try{wm.addView(menu,mp);menuAdded=true}catch(_:Exception){menu=null}
+  menu=panel
+  try{wm.addView(panel,mp);menuAdded=true}catch(_:Exception){menu=null}
  }
  private fun hideMenu(){if(menuAdded&&menu!=null)try{wm.removeView(menu)}catch(_:Exception){};menuAdded=false;menu=null}
 }
