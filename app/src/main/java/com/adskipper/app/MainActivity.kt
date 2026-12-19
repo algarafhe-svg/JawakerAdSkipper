@@ -175,7 +175,7 @@ class MainActivity : AppCompatActivity() {
     private fun requestOverlay() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                android.net.Uri.parse("package:${packageName}")))
+                android.net.Uri.parse("package:$packageName")))
             return
         }
         val intent = Intent(this, OverlayService::class.java).setAction(OverlayService.ACTION_SHOW)
@@ -217,7 +217,10 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.btn_cancel, null)
             .create()
-        showRtl(dialog)
+        dialog.setOnShowListener {
+            dialog.window?.decorView?.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        dialog.show()
     }
 
     // ------------------------------------------------------------------ الإعدادات
