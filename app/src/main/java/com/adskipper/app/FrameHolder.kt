@@ -3,9 +3,7 @@ package com.adskipper.app
 import android.graphics.Bitmap
 
 /**
- * آخر لقطة تم مسحها بواسطة خدمة المراقبة.
- * تُستخدم لعرضها داخل نافذة التحديد العائمة دون الحاجة لالتقاط إطار جديد، وتظل محمية من إعادة التدوير
- * بينما تعرضها نافذة التحديد عبر [pin] / [unpin].
+ * آخر لقطة شاشة محفوظة، مع حماية الصورة التي تعرضها نافذة القص من إعادة التدوير.
  */
 object FrameHolder {
 
@@ -14,43 +12,54 @@ object FrameHolder {
     @Volatile
     private var bitmap: Bitmap? = null
 
-    /** الصورة المثبّتة حالياً في نافذة التحديد، لا تُعاد تدويرها حتى تُطلق. */
     @Volatile
     private var pinned: Bitmap? = null
 
-    /** يستبدل الصورة المحفوظة بإطار جديد ويعيد تدوير السابقة (ما لم تكن مثبّتة). */
     fun publish(next: Bitmap?) {
         synchronized(lock) {
             val previous = bitmap
             bitmap = next
-            if (previous != null && previous != pinned) {
+            if (previous != null && previous !== pinned && previous !== next && !previous.isRecycled) {
                 previous.recycle()
             }
         }
     }
 
-    /** آخر إطار متاح للعرض. */
-    fun current(): Bitmap? = synchronized(lock) { bitmap }
+    fun current(): Bitmap? = synchronized(lock) {
+        bitmap?.takeUnless { it.isRecycled }
+    }
 
-    /** تثبيت الصورة بحيث لا تُعاد تدويرها بواسطة [publish]. */
-    fun pin(bitmap: Bitmap?) {
+    /** يثبّت آخر صورة ويعيدها داخل قفل واحد لتفادي إعادة تدويرها بين current() و pin(). */
+    fun pinCurrent(): Bitmap? = synchronized(lock) {
+        val current = bitmap?.takeUnless { it.isRecycled } ?: return@synchronized null
+        pinned = current
+        current
+    }
+
+    fun pin(value: Bitmap?) {
         synchronized(lock) {
-            pinned = bitmap
+            if (value != null && !value.isRecycled) pinned = value
         }
     }
 
-    /** إطلاق التثبيت للسماح بإعادة تدوير الصورة لاحقاً. */
     fun unpin() {
         synchronized(lock) {
+            val previousPinned = pinned
             pinned = null
+            if (previousPinned != null && previousPinned !== bitmap && !previousPinned.isRecycled) {
+                previousPinned.recycle()
+            }
         }
     }
 
     fun clear() {
         synchronized(lock) {
-            bitmap?.recycle()
+            val current = bitmap
+            val protected = pinned
             bitmap = null
             pinned = null
+            if (current != null && !current.isRecycled) current.recycle()
+            if (protected != null && protected !== current && !protected.isRecycled) protected.recycle()
         }
     }
 }
