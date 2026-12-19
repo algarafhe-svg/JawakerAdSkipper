@@ -29,7 +29,6 @@ import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import org.opencv.android.OpenCVLoader
 import java.io.FileOutputStream
 
 /**
@@ -125,19 +124,6 @@ class ScreenCaptureService : Service() {
                 return
             }
 
-            // OpenCV may throw LinkageError on unsupported emulator ABIs; do not let it crash
-            // the whole application process.
-            val openCvReady = try {
-                OpenCVLoader.initLocal()
-            } catch (t: Throwable) {
-                Log.e(TAG, "OpenCV native initialization failed", t)
-                false
-            }
-            if (!openCvReady) {
-                toast(R.string.toast_opencv_failed)
-                shutdown()
-                return
-            }
 
             val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             val newProjection = manager.getMediaProjection(resultCode, data)
@@ -266,42 +252,16 @@ class ScreenCaptureService : Service() {
             resizeVirtualDisplay()
             return
         }
-        if (AppState.uiVisible) return
-
         val image = lastImage ?: return
         if (image.width != screenWidth || image.height != screenHeight) return
 
-        // Publish a fresh screenshot before checking accessibility/cooldown. The crop overlay
-        // needs the screen image even when auto-tapping is not currently available.
+        // This app is a simple image-template capture utility: publish the latest screen
+        // frame for the floating crop tool, without requiring Accessibility or OpenCV.
         val frame = imageToBitmap(image)
-        FrameHolder.publish(Bitmap.createBitmap(frame, 0, 0, frame.width, frame.height))
-
-        val now = SystemClock.elapsedRealtime()
-        if (lastClickAt != 0L && now - lastClickAt < prefs.cooldownMs) {
-            frame.recycle()
-            return
-        }
-
-        val tapper = ClickAccessibilityService.instance
-        if (tapper == null) {
-            frame.recycle()
-            updateNotification(noService = true)
-            return
-        }
-
-        matcher.reload(this)
-        val hit = try {
-            matcher.find(frame, prefs.threshold / 100.0)
+        try {
+            FrameHolder.publish(Bitmap.createBitmap(frame, 0, 0, frame.width, frame.height))
         } finally {
             frame.recycle()
-        }
-
-        if (hit != null) {
-            lastClickAt = now
-            clickCount++
-            Log.i(TAG, "match ${hit.name} score=${hit.score} at (${hit.x}, ${hit.y})")
-            mainHandler.post { tapper.tap(hit.x, hit.y) }
-            updateNotification()
         }
     }
 
