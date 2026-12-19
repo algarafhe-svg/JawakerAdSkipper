@@ -36,7 +36,8 @@
     <!-- رسائل -->
     <string name="toast_enable_accessibility_first">فعّل خدمة إمكانية الوصول أولاً.</string>
     <string name="toast_projection_denied">لم يتم منح إذن تسجيل الشاشة.</string>
-    <string name="toast_opencv_failed">تعذّر تحميل مكتبة OpenCV.</string>
+    <string name="toast_opencv_failed">تعذّر تحميل مكتبة OpenCV لهذا المحاكي أو لمعمارية جهازه.</string>
+    <string name="toast_capture_failed">تعذّر بدء التقاط الشاشة. تم إيقاف الخدمة بأمان؛ راجع توافق المحاكي والأذونات.</string>
     <string name="toast_start_first">ابدأ المراقبة أولاً.</string>
     <string name="toast_no_frame">لا توجد لقطة متاحة حالياً، حاول مرة أخرى.</string>
     <string name="toast_save_failed">تعذّر حفظ اللقطة.</string>
