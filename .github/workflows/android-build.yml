@@ -1,0 +1,40 @@
+name: Build Android APK
+
+on:
+  push:
+    paths:
+      - 'JawakerAdSkipper.zip'
+      - '.github/workflows/android-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Extract project
+        run: |
+          test -f JawakerAdSkipper.zip
+          mkdir extracted
+          unzip -q JawakerAdSkipper.zip -d extracted
+          WRAPPER="$(find extracted -type f -name gradlew -print -quit)"
+          test -n "$WRAPPER"
+          echo "PROJECT_DIR=$(dirname "$WRAPPER")" >> "$GITHUB_ENV"
+      - name: Build APK
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JawakerAdSkipper-debug-apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
