@@ -40,12 +40,12 @@ jobs:
           test -n "$WRAPPER"
           echo "PROJECT_DIR=$(dirname "$WRAPPER")" >> "$GITHUB_ENV"
 
-      - name: Fix invalid Android theme attribute
+      - name: Remove unsupported dim amount theme item
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
-          find app/src -type f -name '*.xml' -print0 | xargs -0 sed -i 's#android:attr/windowDimAmount#android:windowDimAmount#g'
-          if grep -RIn 'android:attr/windowDimAmount' app/src; then
-            echo "Invalid windowDimAmount attribute reference remains"
+          find app/src -type f -name '*.xml' -print0 | xargs -0 sed -i '/windowDimAmount/d'
+          if grep -RIn 'windowDimAmount' app/src; then
+            echo "windowDimAmount theme item was not removed"
             exit 1
           fi
 
