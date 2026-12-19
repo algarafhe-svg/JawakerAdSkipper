@@ -116,51 +116,58 @@ class ScreenCaptureService : Service() {
     private fun startCapture(intent: Intent) {
         if (running) return
 
-        val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, Activity.RESULT_CANCELED)
-        val data = readProjectionData(intent)
-        if (resultCode != Activity.RESULT_OK || data == null) {
-            toast(R.string.toast_projection_denied)
-            shutdown()
-            return
-        }
-
-        if (!OpenCVLoader.initLocal()) {
-            toast(R.string.toast_opencv_failed)
-            shutdown()
-            return
-        }
-
-        val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        val newProjection = try {
-            manager.getMediaProjection(resultCode, data)
-        } catch (e: Exception) {
-            Log.e(TAG, "getMediaProjection failed", e)
-            null
-        }
-        if (newProjection == null) {
-            toast(R.string.toast_projection_denied)
-            shutdown()
-            return
-        }
-
-        val callback = object : MediaProjection.Callback() {
-            override fun onStop() {
+        try {
+            val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, Activity.RESULT_CANCELED)
+            val data = readProjectionData(intent)
+            if (resultCode != Activity.RESULT_OK || data == null) {
+                toast(R.string.toast_projection_denied)
                 shutdown()
+                return
             }
+
+            // OpenCV may throw LinkageError on unsupported emulator ABIs; do not let it crash
+            // the whole application process.
+            val openCvReady = try {
+                OpenCVLoader.initLocal()
+            } catch (t: Throwable) {
+                Log.e(TAG, "OpenCV native initialization failed", t)
+                false
+            }
+            if (!openCvReady) {
+                toast(R.string.toast_opencv_failed)
+                shutdown()
+                return
+            }
+
+            val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+            val newProjection = manager.getMediaProjection(resultCode, data)
+            projection = newProjection
+
+            val callback = object : MediaProjection.Callback() {
+                override fun onStop() {
+                    shutdown()
+                }
+            }
+            newProjection.registerCallback(callback, handler)
+            projectionCallback = callback
+
+            readDisplaySize()
+            createVirtualDisplay()
+            if (virtualDisplay == null) {
+                throw IllegalStateException("MediaProjection did not create a virtual display")
+            }
+
+            lastClickAt = 0L
+            clickCount = 0
+            running = true
+            AppState.captureRunning = true
+            updateNotification()
+            handler.post(scanRunnable)
+        } catch (t: Throwable) {
+            Log.e(TAG, "Screen capture startup failed", t)
+            toast(R.string.toast_capture_failed)
+            shutdown()
         }
-        newProjection.registerCallback(callback, handler)
-        projection = newProjection
-        projectionCallback = callback
-
-        readDisplaySize()
-        createVirtualDisplay()
-
-        lastClickAt = 0L
-        clickCount = 0
-        running = true
-        AppState.captureRunning = true
-        updateNotification()
-        handler.post(scanRunnable)
     }
 
     @Suppress("DEPRECATION")
