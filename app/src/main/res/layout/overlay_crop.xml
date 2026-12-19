@@ -7,18 +7,45 @@
     android:background="#FFF5F7FA"
     android:padding="6dp">
 
-    <TextView
-        android:id="@+id/overlay_drag_handle"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="44dp"
-        android:background="#FF1565C0"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="#FF1565C0">
+
+        <TextView
+            android:id="@+id/overlay_drag_handle"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="تحديد القالب — اسحب هنا لتحريك النافذة"
+            android:textColor="#FFFFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_resize"
+            android:layout_width="76dp"
+            android:layout_height="40dp"
+            android:minWidth="0dp"
+            android:text="تصغير"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/frame_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:gravity="center"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp"
-        android:text="تحديد القالب — اسحب هنا لتحريك النافذة"
-        android:textColor="#FFFFFFFF"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:padding="10dp"
+        android:text="بانتظار صورة اللعبة…"
+        android:textColor="#FF202124"
+        android:textSize="13sp"
+        android:visibility="gone" />
 
     <com.adskipper.app.CropView
         android:id="@+id/crop_view"
@@ -31,7 +58,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="6dp"
-        android:text="حرّك الإطار أو اسحب حوافه لتغيير حجمه، ثم احفظ."
+        android:text="حرّك الإطار لتحديد زر الإعلان، أو اسحب حوافه لتغيير حجمه."
         android:textColor="#FF202124"
         android:textSize="12sp" />
 

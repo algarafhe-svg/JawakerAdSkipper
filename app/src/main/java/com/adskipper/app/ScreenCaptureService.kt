@@ -268,28 +268,33 @@ class ScreenCaptureService : Service() {
         }
         if (AppState.uiVisible) return
 
-        val now = SystemClock.elapsedRealtime()
-        if (lastClickAt != 0L && now - lastClickAt < prefs.cooldownMs) return
-
         val image = lastImage ?: return
         if (image.width != screenWidth || image.height != screenHeight) return
 
+        // Publish a fresh screenshot before checking accessibility/cooldown. The crop overlay
+        // needs the screen image even when auto-tapping is not currently available.
+        val frame = imageToBitmap(image)
+        FrameHolder.publish(Bitmap.createBitmap(frame, 0, 0, frame.width, frame.height))
+
+        val now = SystemClock.elapsedRealtime()
+        if (lastClickAt != 0L && now - lastClickAt < prefs.cooldownMs) {
+            frame.recycle()
+            return
+        }
+
         val tapper = ClickAccessibilityService.instance
         if (tapper == null) {
+            frame.recycle()
             updateNotification(noService = true)
             return
         }
 
         matcher.reload(this)
-        val frame = imageToBitmap(image)
-        val frameCopy = Bitmap.createBitmap(frame, 0, 0, frame.width, frame.height)
         val hit = try {
             matcher.find(frame, prefs.threshold / 100.0)
         } finally {
             frame.recycle()
         }
-
-        FrameHolder.publish(frameCopy)
 
         if (hit != null) {
             lastClickAt = now
