@@ -66,11 +66,12 @@ class OverlayService : Service() {
             btnSave = root.findViewById(R.id.btn_save)
             btnCancel = root.findViewById(R.id.btn_cancel)
 
-            val current = FrameHolder.current()
-            if (current != null && !current.isRecycled) {
-                FrameHolder.pin(current)
+            val current = FrameHolder.pinCurrent()
+            if (current != null) {
                 pinnedBitmap = current
                 cropView.setBitmap(current)
+            } else {
+                toast("لا توجد لقطة شاشة حديثة. ابدأ المراقبة واترك اللعبة مفتوحة لثوانٍ ثم أعد المحاولة.")
             }
 
             btnSave.setOnClickListener { saveTemplate() }
@@ -81,10 +82,10 @@ class OverlayService : Service() {
 
             val metrics = resources.displayMetrics
             val width = (metrics.widthPixels * WINDOW_WIDTH_RATIO).toInt()
-                .coerceAtLeast((280 * metrics.density).toInt())
+                .coerceAtLeast((260 * metrics.density).toInt())
                 .coerceAtMost(metrics.widthPixels)
             val height = (metrics.heightPixels * WINDOW_HEIGHT_RATIO).toInt()
-                .coerceAtLeast((360 * metrics.density).toInt())
+                .coerceAtLeast((320 * metrics.density).toInt())
                 .coerceAtMost(metrics.heightPixels)
 
             val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -120,7 +121,8 @@ class OverlayService : Service() {
             pinnedBitmap = null
             params = null
             stopSelf()
-            toast("تعذّر فتح نافذة التحديد. تحقق من إذن الظهور فوق التطبيقات.")
+            val reason = t.message?.take(120) ?: "بدون تفاصيل"
+            toast("فشل إنشاء النافذة: ${t.javaClass.simpleName} — $reason")
         }
     }
 
