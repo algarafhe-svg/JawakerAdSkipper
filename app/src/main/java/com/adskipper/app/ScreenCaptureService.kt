@@ -43,7 +43,6 @@ class ScreenCaptureService : Service() {
     private lateinit var handler: Handler
     private val mainHandler = Handler(Looper.getMainLooper())
     private lateinit var prefs: Prefs
-    private val matcher = Matcher()
 
     private var projection: MediaProjection? = null
     private var projectionCallback: MediaProjection.Callback? = null
@@ -309,7 +308,6 @@ class ScreenCaptureService : Service() {
         }
         projection = null
         projectionCallback = null
-        matcher.release()
     }
 
     // ---------------------------------------------------------------- الإشعار
