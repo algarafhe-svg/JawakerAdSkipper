@@ -10,6 +10,7 @@ import android.os.IBinder
 import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
+import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -61,7 +62,8 @@ class OverlayService : Service() {
 
         try {
             windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
-            root = LayoutInflater.from(this).inflate(R.layout.overlay_crop, null, false)
+            root = LayoutInflater.from(ContextThemeWrapper(this, R.style.Theme_AdSkipper))
+                .inflate(R.layout.overlay_crop, null, false)
             cropView = root.findViewById(R.id.crop_view)
             btnSave = root.findViewById(R.id.btn_save)
             btnCancel = root.findViewById(R.id.btn_cancel)
@@ -121,8 +123,9 @@ class OverlayService : Service() {
             pinnedBitmap = null
             params = null
             stopSelf()
-            val reason = t.message?.take(120) ?: "بدون تفاصيل"
-            toast("فشل إنشاء النافذة: ${t.javaClass.simpleName} — $reason")
+            val rootCause = generateSequence(t) { it.cause }.last()
+            val reason = rootCause.message?.take(160) ?: "بدون تفاصيل"
+            toast("فشل فتح نافذة التحديد: ${rootCause.javaClass.simpleName} — $reason")
         }
     }
 
